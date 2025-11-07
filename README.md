@@ -1,59 +1,160 @@
-# MyExpenseManager
+# Expense Manager – Frontend (Angular)
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.8.
+A responsive Angular + Material UI application for tracking personal expenses with rich dashboards (ECharts) and seamless integration with the Spring Boot API.
 
-## Development server
+---
 
-To start a local development server, run:
+## ✨ Features
 
-```bash
-ng serve
-```
+- Add, edit, delete expenses with categories, tags, notes, and attachments (optional)
+- Dashboard with totals, trends, and category breakdowns (ECharts)
+- Smart filters (date range, category, min/max)
+- Client-side form validation and async API validation
+- Environment-based API configuration
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+---
 
-## Code scaffolding
+## 🧱 Tech Stack
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+- **Angular** 18+ (standalone components)
+- **Angular Material**
+- **ngx-echarts** (Apache ECharts)
+- **RxJS**, **Zod** (optional) for runtime validation
+- **Vite**/**Angular CLI** dev server
 
-```bash
-ng generate component component-name
-```
+---
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## 📦 Prerequisites
 
-```bash
-ng generate --help
-```
+- Node.js 20+ (LTS recommended)
+- PNPM 9+ (or NPM/Yarn)
 
-## Building
+---
 
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+## 🚀 Getting Started
 
 ```bash
-ng test
+# from /frontend
+pnpm install           # or: npm ci
+pnpm start             # or: npm run start
 ```
 
-## Running end-to-end tests
+By default the app expects the API at `http://localhost:8080`. You can change this in the environment files.
 
-For end-to-end (e2e) testing, run:
+---
+
+## 🔧 Configuration
+
+### Environment files
+
+`src/environments/environment.ts`
+`src/environments/environment.prod.ts`
+
+Example:
+
+```ts
+export const environment = {
+  production: false,
+  apiBaseUrl: 'http://localhost:8080/api',
+};
+```
+
+### CORS
+
+Ensure the backend allows the frontend origin (see backend README CORS section).
+
+---
+
+## 📊 ECharts Setup (ngx-echarts)
+
+If you see the Angular DI error `NG0201: No provider found for InjectionToken NGX_ECHARTS_CONFIG`, register the provider once at the app bootstrap:
+
+```ts
+// main.ts
+import { bootstrapApplication } from '@angular/platform-browser';
+import { provideRouter } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+import { provideEcharts } from 'ngx-echarts';
+import * as echarts from 'echarts/core';
+import { AppComponent } from './app/app.component';
+import { routes } from './app/app.routes';
+
+bootstrapApplication(AppComponent, {
+  providers: [provideRouter(routes), provideHttpClient(), provideEcharts(echarts)],
+});
+```
+
+Then use the directive:
+
+```html
+<div echarts [options]="chartOptions" class="h-72 w-full"></div>
+```
+
+---
+
+## 🧪 Scripts
+
+```json
+{
+  "scripts": {
+    "start": "ng serve --port 4200",
+    "build": "ng build",
+    "preview": "ng serve --configuration production",
+    "lint": "ng lint",
+    "test": "ng test --watch=false",
+    "format": "prettier --write \"src/**/*.{ts,html,scss}\""
+  }
+}
+```
+
+---
+
+## 🧩 API Models (client-side)
+
+```ts
+export interface ExpenseDto {
+  id?: string;
+  description: string;
+  amount: number;
+  currency: 'INR' | 'USD' | 'EUR';
+  occurredOn: string; // ISO date (YYYY-MM-DD)
+  category?: string;
+  tags?: string[];
+  notes?: string;
+}
+```
+
+---
+
+## 🧭 Project Structure
+
+```
+src/
+  app/
+    core/
+    features/
+      dashboard/
+      expenses/
+    shared/
+  assets/
+  environments/
+```
+
+---
+
+## 🐞 Troubleshooting
+
+- Blank dashboard / DI error for ngx-echarts: ensure `provideEcharts(echarts)` is added exactly once in `main.ts`.
+- CORS errors: update backend CORS to allow `http://localhost:4200`.
+- Stuck loading: check `authMatchGuard` if present.
+
+---
+
+## 🧱 Build & Deploy
 
 ```bash
-ng e2e
+pnpm build
+# Output in dist/
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Set `environment.prod.ts` `apiBaseUrl` to your backend URL.
